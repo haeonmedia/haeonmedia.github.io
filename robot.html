@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 드로잉 로봇 (개발 중) — 해온미디어 (Haeon Media)</title>
+  <meta name="description" content="해온미디어 AI 드로잉 로봇(개발 중): 사진 한 장을 AI 캐리커처로 바꾸고 로봇팔이 A6 엽서에 펜으로 직접 그려 선물하는 행사 체험 서비스." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <style>
+:root {
+  --bg: #fffdf8;
+  --cream: #fbf3e2;
+  --sage: #eef6ee;
+  --amber: #d9822b;
+  --amber-dark: #b66517;
+  --ink: #2b251e;
+  --muted: #6e5d4b;
+  --line: #eadbc3;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Pretendard", "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 62px; gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; color: #1e293b; }
+.brand-logo { width: 34px; height: 34px; object-fit: contain; display: block; flex-shrink: 0; }
+.brand-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--amber); color: #fff; font-size: 1rem;
+}
+.nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.94rem; font-weight: 600; color: var(--muted); }
+.nav-links a:hover, .nav-links a.active { color: var(--amber-dark); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
+  border: 1.5px solid transparent; cursor: pointer; transition: 0.16s ease;
+}
+.btn-primary { background: var(--amber); color: #fff; }
+.btn-primary:hover { background: var(--amber-dark); }
+.btn-outline { background: #fff; color: var(--amber-dark); border-color: var(--amber); }
+.btn-outline:hover { background: var(--cream); }
+.btn-sm { padding: 7px 13px; font-size: 0.85rem; border-radius: 8px; }
+
+/* Sections & Cards */
+section { padding: 54px 0; border-bottom: 1px solid #f2e8d6; }
+section:last-of-type { border-bottom: 0; }
+.sec-title { font-size: 1.65rem; margin: 0 0 8px; color: #3a2a1c; }
+.sec-sub { margin: 0 0 26px; color: var(--muted); font-size: 0.98rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 22px; box-shadow: 0 4px 16px rgba(90, 58, 28, 0.04);
+}
+.tag {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; background: var(--cream); color: var(--amber-dark);
+  margin-bottom: 8px;
+}
+.tag.green { background: var(--sage); color: #2f7342; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #fffaf0 0%, #fbf0da 100%);
+  padding: 52px 0;
+}
+.hero-inner { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 36px; align-items: center; }
+.hero h1 { font-size: clamp(1.75rem, 3.3vw, 2.45rem); line-height: 1.28; margin: 10px 0 14px; color: #312316; }
+.hero p.lead { font-size: 1.05rem; color: #544434; margin: 0 0 24px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.cover-box { text-align: center; }
+.cover-box img {
+  max-width: 270px; width: 100%; border-radius: 14px;
+  box-shadow: 0 18px 36px rgba(42, 31, 18, 0.18); border: 1px solid #e4d4ba;
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 11px 14px; border-bottom: 1px solid #f2e8d6; text-align: left; vertical-align: top; }
+th { background: var(--cream); color: #4a321b; font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+
+/* Footer */
+footer {
+  background: #2b251e; color: #e8dccb; padding: 34px 0; font-size: 0.9rem;
+}
+footer a { color: #f6b66f; text-decoration: underline; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #2f7342; color: #fff; padding: 11px 22px; border-radius: 999px;
+  font-weight: 700; font-size: 0.92rem; opacity: 0; pointer-events: none;
+  transition: 0.2s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 99;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 780px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-actions { justify-content: center; }
+  .cover-box img { max-width: 210px; }
+}
+
+.robot-hero {
+  background: linear-gradient(135deg, #f5faf9 0%, #fff8f3 100%);
+  padding: 52px 0;
+}
+.diagram-card {
+  background: #ffffff;
+  border: 1px solid #d9e4e8;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+  text-align: center;
+}
+.diagram-cap {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+}
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pill-item {
+  background: #f1f5f9;
+  color: #1e293b;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.grid-2-even {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+@media (max-width: 680px) {
+  .grid-2-even { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="assets/logo.png" alt="해온미디어 로고" />
+      <span>해온미디어 · 호롱불 AI 실천서</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">홈</a>
+      <a href="robot.html" class="active">AI 드로잉 로봇</a>
+      <a href="book1.html">1권 부록</a>
+      <a href="book2.html">2권 부록</a>
+      <a href="index.html#training">연수 · 문의</a>
+    </nav>
+  </div>
+</header>
+
+<section class="robot-hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="tag green">개발 중 · 2027년 1월 시제품 1대 목표</span>
+      <h1>사진 한 장을 로봇팔이<br />엽서에 그려 선물합니다</h1>
+      <p class="lead">
+        해온미디어의 AI 드로잉 로봇은 현장에서 찍은 인물 사진을 AI 선화 캐리커처로 바꾼 뒤,
+        로봇팔이 A6 엽서에 실제 펜으로 한 획씩 그려 손님에게 건네는 행사 체험 서비스입니다.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact-robot" style="background:#1e293b;">✉️ 사전 문의하기</a>
+        <a class="btn btn-outline" href="#roadmap">🛠️ 개발 현황 · 일정 보기</a>
+      </div>
+    </div>
+    <div class="diagram-card">
+      <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 드로잉 로봇 작동 흐름 개념도" style="width:100%;max-width:400px;height:auto;display:block;margin:0 auto;">
+  <rect x="4" y="4" width="412" height="252" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="22" y="28" width="110" height="88" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <circle cx="77" cy="60" r="16" fill="#2A9D8F" opacity="0.16"/>
+  <circle cx="77" cy="60" r="8" fill="#2A9D8F"/>
+  <text x="77" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">1. 3-2-1 촬영</text>
+
+  <path d="M 138 72 L 154 72" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 149 67 L 155 72 L 149 77" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="160" y="28" width="110" height="88" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 196 66 Q 215 44 234 64" fill="none" stroke="#F27D52" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="215" cy="54" r="6" fill="#F27D52"/>
+  <text x="215" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">2. AI 선화 변환</text>
+
+  <path d="M 276 72 L 292 72" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 287 67 L 293 72 L 287 77" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="298" y="28" width="100" height="88" rx="12" fill="#1E293B"/>
+  <path d="M 332 76 L 348 48 L 364 70" fill="none" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="348" cy="48" r="4" fill="#F27D52"/>
+  <text x="348" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">3. 로봇 경로</text>
+
+  <rect x="42" y="138" width="336" height="96" rx="12" fill="#FAF7F1" stroke="#E2D9CA" stroke-width="1.5"/>
+  <rect x="58" y="154" width="66" height="64" rx="6" fill="#FFFFFF" stroke="#D8CEBD" stroke-width="1.5"/>
+  <circle cx="91" cy="176" r="10" fill="none" stroke="#1E293B" stroke-width="2.2"/>
+  <path d="M 76 202 Q 91 190 106 202" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="144" y="174" font-size="13.5" font-weight="800" fill="#1E293B">4~5. A6 엽서 펜 드로잉 &amp; 현장 선물</text>
+  <text x="144" y="196" font-size="11.5" fill="#52647C">시험 기준 선 50~60개 · 약 50초 소요</text>
+  <text x="144" y="213" font-size="11" fill="#2A9D8F" font-weight="700">개발 중 (2027년 1월 시제품 1대 목표)</text>
+</svg>
+      <p class="diagram-cap">서비스 흐름 개념도 · 실제 시제품 사진과 시연 영상은 2027년 1~2월 완성 후 공개 예정</p>
+    </div>
+  </div>
+</section>
+
+<section id="steps">
+  <div class="wrap">
+    <h2 class="sec-title">현장 체험 5단계 흐름</h2>
+    <p class="sec-sub">부스에 서서 3초 촬영만 하면 AI 선화 변환부터 로봇 펜 드로잉까지 자동으로 이어집니다.</p>
+    <div class="step-grid">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;">웹캠 3-2-1 촬영</h3>
+        <p style="margin:0;font-size:0.88rem;color:#555;">부스 화면의 카운트다운에 맞춰 인물 사진을 간편하게 촬영합니다.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;">AI 캐리커처 선화</h3>
+        <p style="margin:0;font-size:0.88rem;color:#555;">사진에서 꼭 필요한 특징 선만 남긴 깔끔한 선화 캐리커처로 바꿉니다.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;">로봇 경로 자동 변환</h3>
+        <p style="margin:0;font-size:0.88rem;color:#555;">펜이 종이에 닿고 들리는 순서를 계산해 로봇팔 이동 경로로 만듭니다.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">4</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;">A6 엽서 펜 드로잉</h3>
+        <p style="margin:0;font-size:0.88rem;color:#555;">로봇팔이 펜을 잡고 직접 그립니다. <span style="color:#64748b;">(시험 기준 선 50~60개 · 약 50초 소요)</span></p>
+      </div>
+      <div class="card">
+        <div class="step-num">5</div>
+        <h3 style="margin:0 0 6px;font-size:1.02rem;">세상에 한 장뿐인 선물</h3>
+        <p style="margin:0;font-size:0.88rem;color:#555;">행사 테마 틀이 인쇄된 A6 엽서 그대로 손님께 선물합니다. <span style="color:#64748b;">(손님 사진 비공개)</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="events" style="background:#f5f9f8;">
+  <div class="wrap">
+    <h2 class="sec-title">어디에서 쓰이나요?</h2>
+    <p class="sec-sub">짧은 시간 안에 줄이 길지 않게 운영할 수 있어 다양한 오프라인 체험 부스에 맞습니다.</p>
+    <div class="grid-2-even">
+      <div class="card">
+        <span class="tag green">지역 · 공공</span>
+        <h3 style="margin:4px 0 6px;">축제 · 지자체 행사</h3>
+        <p style="margin:0;font-size:0.92rem;color:#555;">지역 로고·행사 문구를 엽서 틀에 담아 방문객이 기념품으로 챙겨 가는 체험 부스.</p>
+      </div>
+      <div class="card">
+        <span class="tag">비즈니스</span>
+        <h3 style="margin:4px 0 6px;">기업 행사 · 전시 부스</h3>
+        <p style="margin:0;font-size:0.92rem;color:#555;">관람객 발길을 세우고 브랜드 각인 엽서를 건네는 참여형 홍보 존.</p>
+      </div>
+      <div class="card">
+        <span class="tag green">교육 현장</span>
+        <h3 style="margin:4px 0 6px;">학교 · 도서관 AI 체험</h3>
+        <p style="margin:0;font-size:0.92rem;color:#555;">학생들이 AI 이미지 변환과 로봇 좌표 움직임을 눈앞에서 함께 이해하는 체험 수업.</p>
+      </div>
+      <div class="card">
+        <span class="tag">문화 · 기념</span>
+        <h3 style="margin:4px 0 6px;">가족 행사 · 테마 부스</h3>
+        <p style="margin:0;font-size:0.92rem;color:#555;">어린이 · 가족 · 계절(크리스마스 등) 맞춤 엽서 틀로 특별한 추억을 남기는 포토 드로잉.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <h2 class="sec-title">개발 현황 · 하드웨어 기준 · 일정</h2>
+    <p class="sec-sub">현재 시제품을 만들고 있는 단계이며, 준비된 부분과 앞으로의 일정을 투명하게 공유합니다.</p>
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <span class="tag green">완료 · 테스트 중</span>
+        <h3 style="margin:4px 0 8px;">소프트웨어 · 엽서 테마</h3>
+        <ul style="margin:0;padding-left:18px;font-size:0.92rem;color:#475569;">
+          <li>그림 변환 프로그램 완성 (캐리커처 → 로봇 경로)</li>
+          <li>부스 운영 프로그램 완성 (촬영 → AI → 저장)</li>
+          <li>A6 엽서 틀 테마 4종 구성 (기본 · 축제 · 어린이 · 가족 + 크리스마스)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">제작 · 설계 진행 중</span>
+        <h3 style="margin:4px 0 8px;">로봇팔 기구 · 오픈소스 기반 안내</h3>
+        <p style="margin:0 0 8px;font-size:0.92rem;color:#475569;">
+          로봇팔의 기본 기구 설계는 오픈소스(<strong>CERN-OHL-W</strong>)를 바탕으로 하며, 해온미디어가 아래 핵심 파트를 개발하고 있습니다.
+          <span style="color:#64748b;">(기구 출력·납땜·조립 제작 협력: ㈜알파에듀테크)</span>
+        </p>
+        <div class="pill-list">
+          <span class="pill-item">펜 올림 손목</span>
+          <span class="pill-item">자동 원점</span>
+          <span class="pill-item">일체형 외형</span>
+          <span class="pill-item">AI 선화 변환</span>
+          <span class="pill-item">부스 프로그램</span>
+          <span class="pill-item">엽서 테마 4종</span>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>시기</th><th>목표 단계</th><th>진행 내용</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>2026년 12월</strong></td><td>브랜드 · 부품 설계</td><td>해온미디어 브랜드 정비, 로봇팔 새 부품 설계 및 엽서 디자인 정리</td></tr>
+          <tr><td><strong>2027년 1월</strong></td><td>시제품 1대 완성 목표</td><td>일체형 외형·자동 원점·펜 올림 손목 조립 및 현장 안정성 시험</td></tr>
+          <tr><td><strong>2027년 2월</strong></td><td>시연 영상 공개 예정</td><td>실제 작동 사진·시연 영상 공개 및 행사·체험 부스 사전 협의 시작</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="contact-robot" style="background:#faf4e8;">
+  <div class="wrap">
+    <div class="card" style="background:#ffffff;border-color:#e5cda7;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <span class="tag green">개발 중 · 사전 협의 문의</span>
+        <h2 style="margin:4px 0 6px;font-size:1.3rem;">AI 드로잉 로봇 협업 · 시연 안내 문의</h2>
+        <p style="margin:0;color:#5a4734;font-size:0.93rem;">
+          시제품 완성 전 단계로, 실제 사진·시연 영상은 완성 후 이 페이지에 올라옵니다. 이메일: <strong>contact@haeonmedia.com</strong>
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="copyText('contact@haeonmedia.com', this)">📋 이메일 주소 복사</button>
+        <a class="btn btn-outline btn-sm" href="mailto:contact@haeonmedia.com?subject=%5BAI%20%EB%93%9C%EB%A1%9C%EC%9E%89%20%EB%A1%9C%EB%B4%87%20%EB%AC%B8%EC%9D%98%5D">✉️ 메일 보내기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>© 2026 해온미디어 김혜미 (Haeon Media) · <a href="index.html">홈으로 돌아가기</a></div>
+    <div>문의: <a href="mailto:contact@haeonmedia.com">contact@haeonmedia.com</a></div>
+  </div>
+</footer>
+<div id="toast"></div>
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  showToast('복사 완료! AI 창이나 문서에 Ctrl+V로 붙여 넣으세요.');
+  if (btn) {
+    const orig = btn.dataset.orig || btn.innerHTML;
+    btn.dataset.orig = orig;
+    btn.innerHTML = '✅ 복사됨!';
+    btn.style.background = '#2f7342';
+    btn.style.borderColor = '#2f7342';
+    btn.style.color = '#fff';
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 1600);
+  }
+}
+</script>
+</body>
+</html>
